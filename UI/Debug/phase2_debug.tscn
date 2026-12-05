@@ -1,0 +1,145 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://UI/Debug/phase2_debug.gd" id="1_debug"]
+
+[node name="Phase2Debug" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_debug")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="RootVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="StateLabel" type="Label" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Stan: IDLE"
+
+[node name="TimerLabel" type="Label" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Czas: 04:00"
+
+[node name="ProgressLabel" type="Label" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Petent: 0/5"
+
+[node name="ScoreLabel" type="Label" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Wynik: 0"
+
+[node name="AdapterLabel" type="Label" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "Adapter: VIRTUAL_DESK"
+
+[node name="MainHSplit" type="HSplitContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+split_offset = 640
+
+[node name="TravelerPanel" type="PanelContainer" parent="Margin/RootVBox/MainHSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TravelerInfo" type="RichTextLabel" parent="Margin/RootVBox/MainHSplit/TravelerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+text = "Oczekiwanie na rozpoczęcie zmiany..."
+
+[node name="RightVBox" type="VBoxContainer" parent="Margin/RootVBox/MainHSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DeskPanel" type="PanelContainer" parent="Margin/RootVBox/MainHSplit/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DeskScroll" type="ScrollContainer" parent="Margin/RootVBox/MainHSplit/RightVBox/DeskPanel"]
+layout_mode = 2
+
+[node name="DeskPreviewContainer" type="VBoxContainer" parent="Margin/RootVBox/MainHSplit/RightVBox/DeskPanel/DeskScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LogPanel" type="PanelContainer" parent="Margin/RootVBox/MainHSplit/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EventLog" type="RichTextLabel" parent="Margin/RootVBox/MainHSplit/RightVBox/LogPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+scroll_following = true
+
+[node name="ControlsBar" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnShiftTest5" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[F1] Test (5)"
+
+[node name="BtnShiftProc6" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[F2] Festyn (6)"
+
+[node name="BtnNext" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[Spacja/N] Następny"
+
+[node name="BtnInterrogate" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[E/I] Przesłuchaj"
+
+[node name="BtnAccept" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[A/1] ACCEPT"
+
+[node name="BtnReject" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[R/2] REJECT"
+
+[node name="BtnAlarm" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[X/3] ALARM"
+
+[node name="BtnToggleAdapter" type="Button" parent="Margin/RootVBox/ControlsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[M] Zmień adapter"

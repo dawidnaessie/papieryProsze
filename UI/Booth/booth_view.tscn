@@ -1,0 +1,195 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://UI/Booth/booth_view.gd" id="1_booth"]
+[ext_resource type="Script" path="res://UI/Booth/booth_scene_canvas.gd" id="2_canvas"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_booth_bg"]
+bg_color = Color(0.118, 0.133, 0.141, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.361, 0.4, 0.408, 1)
+anti_aliasing = false
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_strip"]
+bg_color = Color(0.063, 0.071, 0.078, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.204, 0.231, 0.243, 1)
+anti_aliasing = false
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
+bg_color = Color(0.89, 0.855, 0.757, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.063, 0.071, 0.078, 1)
+anti_aliasing = false
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[node name="BoothView" type="PanelContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_booth_bg")
+script = ExtResource("1_booth")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderStrip" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_strip")
+
+[node name="HeaderVBox" type="VBoxContainer" parent="VBox/HeaderStrip"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HeaderBar" type="HBoxContainer" parent="VBox/HeaderStrip/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BadgeLabel" type="Label" parent="VBox/HeaderStrip/HeaderVBox/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.78, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "SG • OKIENKO #04"
+
+[node name="ShiftDateLabel" type="Label" parent="VBox/HeaderStrip/HeaderVBox/HeaderBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "2026-12-05"
+
+[node name="BoothTimerLabel" type="Label" parent="VBox/HeaderStrip/HeaderVBox/HeaderBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "04:00"
+
+[node name="TopStatsBar" type="HBoxContainer" parent="VBox/HeaderStrip/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BoothProgressLabel" type="Label" parent="VBox/HeaderStrip/HeaderVBox/TopStatsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "PETENT: 0/5"
+
+[node name="BoothScoreLabel" type="Label" parent="VBox/HeaderStrip/HeaderVBox/TopStatsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "PKT: 0"
+
+[node name="TrafficLampPanel" type="PanelContainer" parent="VBox/HeaderStrip/HeaderVBox/TopStatsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TrafficLampLabel" type="Label" parent="VBox/HeaderStrip/HeaderVBox/TopStatsBar/TrafficLampPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "CZEKA"
+
+[node name="BoothWindowContainer" type="Control" parent="VBox"]
+clip_contents = true
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BoothSceneCanvas" type="Control" parent="VBox/BoothWindowContainer"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_canvas")
+
+[node name="FeedbackPanel" type="PanelContainer" parent="VBox/BoothWindowContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -66.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="FeedbackLabel" type="Label" parent="VBox/BoothWindowContainer/FeedbackPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Decyzja"
+autowrap_mode = 2
+
+[node name="DialogueBubble" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
+
+[node name="BubbleVBox" type="VBoxContainer" parent="VBox/DialogueBubble"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NameRow" type="HBoxContainer" parent="VBox/DialogueBubble/BubbleVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TravelerNameLabel" type="Label" parent="VBox/DialogueBubble/BubbleVBox/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.063, 0.071, 0.078, 1)
+theme_override_font_sizes/font_size = 16
+text = "STANOWISKO WOLNE"
+clip_text = true
+
+[node name="TravelerPurposeLabel" type="Label" parent="VBox/DialogueBubble/BubbleVBox/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.204, 0.231, 0.243, 1)
+theme_override_font_sizes/font_size = 14
+text = "GOTOWOŚĆ"
+
+[node name="HSeparator" type="HSeparator" parent="VBox/DialogueBubble/BubbleVBox"]
+layout_mode = 2
+
+[node name="DialogueRichLabel" type="RichTextLabel" parent="VBox/DialogueBubble/BubbleVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.063, 0.071, 0.078, 1)
+theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/bold_font_size = 15
+theme_override_font_sizes/italics_font_size = 15
+bbcode_enabled = true
+text = "Oczekiwanie na podróżnego..."

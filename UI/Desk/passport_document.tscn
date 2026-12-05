@@ -1,0 +1,138 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://UI/Desk/passport_document.gd" id="1_pass"]
+[ext_resource type="Script" path="res://UI/Shared/portrait_renderer.gd" id="2_port"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_card"]
+
+[node name="PassportDocument" type="PanelContainer"]
+custom_minimum_size = Vector2(388, 228)
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 400.0
+offset_bottom = 238.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card")
+script = ExtResource("1_pass")
+
+[node name="Layout" type="Control" parent="."]
+custom_minimum_size = Vector2(388, 228)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PassportCardBg" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch_mode = 0
+
+[node name="PassportCountryLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 6.0
+offset_right = 216.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.831, 0.62, 0.165, 1)
+theme_override_font_sizes/font_size = 16
+text = "PASZPORT • VOS"
+
+[node name="PassportDocNumLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 216.0
+offset_top = 6.0
+offset_right = 376.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.949, 0.937, 0.902, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+text = "VOS-409112"
+
+[node name="PassportPortrait" type="Control" parent="Layout"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+offset_left = 12.0
+offset_top = 46.0
+offset_right = 104.0
+offset_bottom = 150.0
+mouse_filter = 2
+script = ExtResource("2_port")
+
+[node name="PassportNameLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 42.0
+offset_right = 376.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.063, 0.071, 0.078, 1)
+theme_override_font_sizes/font_size = 16
+text = "ALEKSEJ KOWALCZUK"
+clip_text = true
+
+[node name="PassportDobSexLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 66.0
+offset_right = 376.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.118, 0.133, 0.141, 1)
+theme_override_font_sizes/font_size = 14
+text = "UR: 1988-04-14 | PŁEĆ: M"
+
+[node name="PassportDatesLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 88.0
+offset_right = 376.0
+offset_bottom = 126.0
+theme_override_colors/font_color = Color(0.118, 0.133, 0.141, 1)
+theme_override_font_sizes/font_size = 14
+text = "WYD: 2022-05-10
+WAŻNY: 2032-05-09"
+
+[node name="PassportVisaLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 128.0
+offset_right = 376.0
+offset_bottom = 148.0
+theme_override_colors/font_color = Color(0.106, 0.161, 0.259, 1)
+theme_override_font_sizes/font_size = 13
+text = "WIZA: TURYSTYCZNA (TURYSTYKA)"
+clip_text = true
+
+[node name="PassportStampLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 148.0
+offset_right = 376.0
+offset_bottom = 168.0
+theme_override_colors/font_color = Color(0.165, 0.431, 0.231, 1)
+theme_override_font_sizes/font_size = 14
+text = "PIECZĘĆ: SG-EAST-2026"
+clip_text = true
+
+[node name="PassportMrzLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 182.0
+offset_right = 378.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.063, 0.071, 0.078, 1)
+theme_override_font_sizes/font_size = 12
+text = "P<VOSALEKSEJ<KOWALCZUK<<<<<<<<<<<<<<<<<<<<<<
+VOS409112<VOS880414M320509<<<<<<<<<<<<<<<<<<"
+clip_text = true

@@ -1,0 +1,165 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://UI/Terminal/terminal_view.gd" id="1_term"]
+[ext_resource type="Script" path="res://UI/Shared/xray_renderer.gd" id="2_xray"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_term_bg"]
+bg_color = Color(0.129, 0.157, 0.114, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.408, 0.471, 0.345, 1)
+anti_aliasing = false
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[node name="TerminalView" type="PanelContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_term_bg")
+script = ExtResource("1_term")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TermHeader" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.831, 0.62, 0.165, 1)
+theme_override_font_sizes/font_size = 18
+text = "TERMINAL KONTROLNY SG-OS 4.2 • SIS / SKANER RTG"
+
+[node name="TerminalTabs" type="TabContainer" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Poszukiwani i Weryfikacja" type="VBoxContainer" parent="VBox/TerminalTabs"]
+layout_mode = 2
+theme_override_constants/separation = 6
+metadata/_tab_index = 0
+
+[node name="WantedStatusPanel" type="PanelContainer" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WantedStatusLabel" type="RichTextLabel" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja/WantedStatusPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+fit_content = true
+text = "Oczekiwanie na podróżnego..."
+
+[node name="VerifyHBox" type="HBoxContainer" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DocVerifyInput" type="LineEdit" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja/VerifyHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Numer dokumentu (np. VOS-409112)..."
+
+[node name="DocVerifyButton" type="Button" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja/VerifyHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Sprawdź"
+
+[node name="DocMrzReadButton" type="Button" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja/VerifyHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Czytnik MRZ"
+
+[node name="DocVerifyResult" type="RichTextLabel" parent="VBox/TerminalTabs/Poszukiwani i Weryfikacja"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+text = "Wprowadź numer dokumentu lub użyj czytnika MRZ."
+
+[node name="Skaner RTG Bagażu" type="VBoxContainer" parent="VBox/TerminalTabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+metadata/_tab_index = 1
+
+[node name="XRayHeader" type="HBoxContainer" parent="VBox/TerminalTabs/Skaner RTG Bagażu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BaggageTagLabel" type="Label" parent="VBox/TerminalTabs/Skaner RTG Bagażu/XRayHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Bagaż: --"
+
+[node name="BaggageWeightLabel" type="Label" parent="VBox/TerminalTabs/Skaner RTG Bagażu/XRayHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+text = "Waga: -- kg"
+
+[node name="XRayCanvas" type="Control" parent="VBox/TerminalTabs/Skaner RTG Bagażu"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_xray")
+
+[node name="XRayCheckBar" type="HBoxContainer" parent="VBox/TerminalTabs/Skaner RTG Bagażu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AnalyzeBagButton" type="Button" parent="VBox/TerminalTabs/Skaner RTG Bagażu/XRayCheckBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Analizuj wagę"
+
+[node name="BagAnomalyLabel" type="Label" parent="VBox/TerminalTabs/Skaner RTG Bagażu/XRayCheckBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "STATUS RTG: BRAK BAGAŻU"
+clip_text = true
+
+[node name="XRayItemsLabel" type="RichTextLabel" parent="VBox/TerminalTabs/Skaner RTG Bagażu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+fit_content = true
+text = "Taśma skanera RTG pusta."
+
+[node name="Wytyczne Dnia" type="ScrollContainer" parent="VBox/TerminalTabs"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+
+[node name="GuidelinesLabel" type="RichTextLabel" parent="VBox/TerminalTabs/Wytyczne Dnia"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+fit_content = true
+text = "Wytyczne..."

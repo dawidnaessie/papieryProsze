@@ -1,0 +1,89 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://UI/Desk/declaration_document.gd" id="1_decl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_decl"]
+
+[node name="DeclarationDocument" type="PanelContainer"]
+custom_minimum_size = Vector2(280, 196)
+offset_left = 414.0
+offset_top = 14.0
+offset_right = 694.0
+offset_bottom = 210.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_decl")
+script = ExtResource("1_decl")
+
+[node name="Layout" type="Control" parent="."]
+custom_minimum_size = Vector2(280, 196)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DeclCardBg" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch_mode = 0
+
+[node name="HeaderLabel" type="Label" parent="Layout"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 5.0
+offset_right = 270.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(0.949, 0.937, 0.902, 1)
+theme_override_font_sizes/font_size = 15
+text = "DEKLARACJA CELNA"
+
+[node name="DeclTagLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 36.0
+offset_right = 270.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.118, 0.133, 0.141, 1)
+theme_override_font_sizes/font_size = 14
+text = "KWIT: BAG-1001"
+
+[node name="DeclWeightLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 58.0
+offset_right = 270.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.063, 0.071, 0.078, 1)
+theme_override_font_sizes/font_size = 15
+text = "DEKLAR: 11.5 kg"
+
+[node name="DeclItemsLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 86.0
+offset_right = 270.0
+offset_bottom = 162.0
+theme_override_colors/font_color = Color(0.118, 0.133, 0.141, 1)
+theme_override_font_sizes/font_size = 13
+text = "• Odzież
+• Kosmetyki"
+autowrap_mode = 2
+clip_text = true
+
+[node name="DeclSignatureLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 166.0
+offset_right = 270.0
+offset_bottom = 188.0
+theme_override_colors/font_color = Color(0.106, 0.161, 0.259, 1)
+theme_override_font_sizes/font_size = 13
+text = "ALEKSEJ KOWALCZUK"
+clip_text = true
