@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://UI/Desk/desk_view.gd" id="1_desk"]
 [ext_resource type="Script" path="res://UI/Desk/desk_surface_canvas.gd" id="2_surface"]
+[ext_resource type="PackedScene" path="res://UI/Desk/stamp_bar.tscn" id="3_stampbar"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_desk_bg"]
 bg_color = Color(0.118, 0.133, 0.141, 1)
@@ -30,7 +31,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.749, 0.702, 0.588, 1)
 theme_override_font_sizes/font_size = 15
-text = "BIURKO KONTROLI • PRZECIĄGAJ DOKUMENTY MYSZKĄ"
+text = "BIURKO KONTROLI • PODŁÓŻ PASZPORT POD LISTWĘ PIECZĄTEK"
 
 [node name="DeskSurface" type="Control" parent="VBox"]
 unique_name_in_owner = true
@@ -57,3 +58,7 @@ theme_override_colors/font_color = Color(0.56, 0.64, 0.48, 0.92)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 text = "[ BLAT PUSTY — PRZYWOŁAJ PETENTA ]"
+
+[node name="StampBar" parent="VBox/DeskSurface" instance=ExtResource("3_stampbar")]
+unique_name_in_owner = true
+layout_mode = 0

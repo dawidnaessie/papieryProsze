@@ -136,3 +136,14 @@ theme_override_font_sizes/font_size = 12
 text = "P<VOSALEKSEJ<KOWALCZUK<<<<<<<<<<<<<<<<<<<<<<
 VOS409112<VOS880414M320509<<<<<<<<<<<<<<<<<<"
 clip_text = true
+
+[node name="InkLayer" type="Control" parent="Layout"]
+unique_name_in_owner = true
+z_index = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -129,6 +129,31 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_canvas")
 
+[node name="AlarmStrobeRect" type="ColorRect" parent="VBox/BoothWindowContainer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.85, 0.1, 0.1, 0)
+
+[node name="ShutterRect" type="TextureRect" parent="VBox/BoothWindowContainer"]
+unique_name_in_owner = true
+visible = false
+z_index = 5
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch_mode = 0
+
 [node name="FeedbackPanel" type="PanelContainer" parent="VBox/BoothWindowContainer"]
 unique_name_in_owner = true
 visible = false

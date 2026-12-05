@@ -1,11 +1,18 @@
 extends PanelContainer
-## Dolny stalowy pulpit sterowniczy (640x42 px) z pikselowymi ikonami i 1px efektem wciśnięcia.
+## Dolny stalowy pulpit sterowniczy (tryb DESKTOP_KBM):
+## Przycisk przywołania petenta, przesłuchania oraz ALARM pod uchylnym szkiełkiem.
+## Pieczątki ACCEPT/REJECT zostały przeniesione na wysuwaną listwę StampBar na biurku.
+
+signal alarm_glass_toggled(is_open: bool)
 
 @onready var _btn_next: Button = %StampNextButton
 @onready var _btn_interrogate: Button = %StampInterrogateButton
-@onready var _btn_accept: Button = %StampAcceptButton
-@onready var _btn_reject: Button = %StampRejectButton
 @onready var _btn_alarm: Button = %StampAlarmButton
+@onready var _glass_cover_btn: TextureButton = %AlarmGlassCoverButton
+
+var _glass_open: bool = false
+var _tex_cover_closed: ImageTexture = null
+var _tex_cover_open: ImageTexture = null
 
 
 func _ready() -> void:
@@ -20,27 +27,67 @@ func _ready() -> void:
 
 	_btn_next.icon = PixelArtGenerator.get_stamp_icon_texture("NEXT")
 	_btn_interrogate.icon = PixelArtGenerator.get_stamp_icon_texture("INTERROGATE")
-	_btn_accept.icon = PixelArtGenerator.get_stamp_icon_texture("ACCEPT")
-	_btn_reject.icon = PixelArtGenerator.get_stamp_icon_texture("REJECT")
 	_btn_alarm.icon = PixelArtGenerator.get_stamp_icon_texture("ALARM")
 
-	for btn in [_btn_next, _btn_interrogate, _btn_accept, _btn_reject, _btn_alarm]:
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_tex_cover_closed = PixelArtGenerator.get_alarm_cover_texture(false, 94, 27)
+	_tex_cover_open = PixelArtGenerator.get_alarm_cover_texture(true, 94, 27)
+	_glass_cover_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glass_cover_btn.stretch_mode = TextureButton.STRETCH_SCALE
+
+	for ctrl in [_btn_next, _btn_interrogate, _btn_alarm, _glass_cover_btn]:
+		ctrl.focus_mode = Control.FOCUS_NONE
+		ctrl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	_apply_tactile_button_styles(_btn_interrogate, PixelArtGenerator.PAL_STEEL_MID, PixelArtGenerator.PAL_STEEL_LIGHT)
-	_apply_tactile_button_styles(_btn_accept, PixelArtGenerator.PAL_GREEN_MUTED, PixelArtGenerator.PAL_OLIVE_LIGHT)
-	_apply_tactile_button_styles(_btn_reject, PixelArtGenerator.PAL_RED_MUTED, PixelArtGenerator.PAL_RED_BRIGHT)
 	_apply_alarm_styles()
 
 	_btn_next.pressed.connect(func() -> void: InputRouter.emit_action("NEXT", "DESKTOP_UI"))
 	_btn_interrogate.pressed.connect(func() -> void: InputRouter.emit_action("INTERROGATE", "DESKTOP_UI"))
-	_btn_accept.pressed.connect(func() -> void: InputRouter.emit_action("ACCEPT", "DESKTOP_UI"))
-	_btn_reject.pressed.connect(func() -> void: InputRouter.emit_action("REJECT", "DESKTOP_UI"))
-	_btn_alarm.pressed.connect(func() -> void: InputRouter.emit_action("ALARM", "DESKTOP_UI"))
+	_glass_cover_btn.pressed.connect(_on_glass_cover_pressed)
+	_btn_alarm.pressed.connect(_on_alarm_pressed)
 
 	GameManager.state_changed.connect(_on_state_changed)
+	GameManager.shift_started.connect(func(_t: int, _d: float) -> void: set_glass_open(false, false))
+	GameManager.decision_evaluated.connect(func(_ok: bool, _r: String, _d: GameManager.PlayerDecision, _tr: TravelerData) -> void:
+		if _glass_open:
+			set_glass_open(false, true)
+	)
+
+	set_glass_open(false, false)
 	_apply_state(GameManager.current_state)
+
+
+func is_glass_open() -> bool:
+	return _glass_open
+
+
+func set_glass_open(open_state: bool, play_sfx: bool = true) -> void:
+	_glass_open = open_state
+	if play_sfx and AudioManager != null:
+		AudioManager.play_glass_flip()
+
+	if _glass_open:
+		_glass_cover_btn.texture_normal = _tex_cover_open
+		_glass_cover_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_glass_cover_btn.tooltip_text = ""
+	else:
+		_glass_cover_btn.texture_normal = _tex_cover_closed
+		_glass_cover_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+		_glass_cover_btn.tooltip_text = "Kliknij, aby uchylić osłonę przycisku ALARM"
+
+	_apply_state(GameManager.current_state)
+	alarm_glass_toggled.emit(_glass_open)
+
+
+func _on_glass_cover_pressed() -> void:
+	if not _glass_open:
+		set_glass_open(true, true)
+
+
+func _on_alarm_pressed() -> void:
+	if not _glass_open:
+		return
+	InputRouter.emit_action("ALARM", "DESKTOP_UI")
 
 
 func _on_state_changed(_old_state: GameManager.ShiftState, new_state: GameManager.ShiftState) -> void:
@@ -55,21 +102,15 @@ func _apply_state(state: GameManager.ShiftState) -> void:
 		GameManager.ShiftState.IDLE, GameManager.ShiftState.DECISION_MADE:
 			_btn_next.disabled = false
 			_btn_interrogate.disabled = true
-			_btn_accept.disabled = true
-			_btn_reject.disabled = true
 			_btn_alarm.disabled = true
 		GameManager.ShiftState.CALLING_NEXT, GameManager.ShiftState.SHIFT_SUMMARY:
 			_btn_next.disabled = true
 			_btn_interrogate.disabled = true
-			_btn_accept.disabled = true
-			_btn_reject.disabled = true
 			_btn_alarm.disabled = true
 		GameManager.ShiftState.INSPECTING:
 			_btn_next.disabled = true
 			_btn_interrogate.disabled = false
-			_btn_accept.disabled = false
-			_btn_reject.disabled = false
-			_btn_alarm.disabled = false
+			_btn_alarm.disabled = not _glass_open
 
 
 func _style_next_button(highlighted: bool) -> void:
@@ -90,7 +131,6 @@ func _apply_tactile_button_styles(btn: Button, bg: Color, border: Color) -> void
 	var hover := RetroTheme.make_box(bg.lightened(0.08), PixelArtGenerator.PAL_WHITE_OFF, 2, 10, 6)
 	hover.border_width_bottom = 3
 
-	# 1px efekt wciśnięcia: zawartość przesunięta o 1px w dół
 	var pressed := RetroTheme.make_box(bg.darkened(0.18), border, 2, 10, 6)
 	pressed.border_width_top = 3
 	pressed.border_width_bottom = 2

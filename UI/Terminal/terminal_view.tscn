@@ -32,6 +32,19 @@ theme_override_colors/font_color = Color(0.831, 0.62, 0.165, 1)
 theme_override_font_sizes/font_size = 18
 text = "TERMINAL KONTROLNY SG-OS 4.2 • SIS / SKANER RTG"
 
+[node name="HqAlertPanel" type="PanelContainer" parent="VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="HqAlertLabel" type="Label" parent="VBox/HqAlertPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.937, 0.902, 1)
+theme_override_font_sizes/font_size = 13
+text = "PILNE Z CENTRALI: Wzmożona kontrola bagażu!"
+autowrap_mode = 2
+
 [node name="TerminalTabs" type="TabContainer" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2

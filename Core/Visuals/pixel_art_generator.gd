@@ -521,6 +521,185 @@ static func get_stamp_icon_texture(kind: String) -> ImageTexture:
 	return tex
 
 
+static func get_stamp_bar_texture(w: int = 128, h: int = 72) -> ImageTexture:
+	var key := "stamp_bar_%dx%d" % [w, h]
+	if _cache.has(key):
+		return _cache[key]
+
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+
+	# Uchwyt wysuwania po lewej stronie (14 px szerokości)
+	var handle_w := 14
+	_fill_rect_px(img, 0, 8, handle_w, h - 16, PAL_STEEL_MID)
+	_draw_rect_outline_px(img, 0, 8, handle_w, h - 16, PAL_BLACK)
+	_fill_rect_px(img, 3, 14, 2, h - 28, PAL_AMBER_GOLD)
+	_fill_rect_px(img, 8, 18, 2, h - 36, PAL_STEEL_LIGHT)
+
+	# Główna stalowa belka nośna (górna część wysuwanej listwy)
+	var body_x := handle_w - 1
+	var body_w := w - body_x
+	var beam_h := 22
+	_fill_rect_px(img, body_x, 0, body_w, beam_h, PAL_STEEL_MID)
+	_fill_rect_px(img, body_x, 0, body_w, 3, PAL_STEEL_LIGHT)
+	_fill_rect_px(img, body_x, beam_h - 3, body_w, 3, PAL_STEEL_DARK)
+	_draw_rect_outline_px(img, body_x, 0, body_w, beam_h, PAL_BLACK)
+
+	# Boczna prowadnica po prawej
+	_fill_rect_px(img, w - 6, beam_h, 6, h - beam_h, PAL_STEEL_DARK)
+	_draw_rect_outline_px(img, w - 6, beam_h, 6, h - beam_h, PAL_BLACK)
+
+	# Nity konstrukcyjne
+	for rx in [body_x + 5, body_x + body_w / 2, w - 7]:
+		_fill_rect_px(img, rx, 4, 2, 2, PAL_STEEL_LIGHT)
+		_fill_rect_px(img, rx, beam_h - 6, 2, 2, PAL_BLACK)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func get_stamp_head_texture(kind: String, pressed: bool = false) -> ImageTexture:
+	var key := "stamp_head_%s_%s" % [kind, "down" if pressed else "up"]
+	if _cache.has(key):
+		return _cache[key]
+
+	var w := 56
+	var h := 34
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+
+	var is_accept := kind == "ACCEPT"
+	var body_col := PAL_GREEN_MUTED if is_accept else PAL_RED_MUTED
+	var edge_col := PAL_OLIVE_LIGHT if is_accept else PAL_RED_BRIGHT
+	var pad_col := Color(0.11, 0.30, 0.16) if is_accept else Color(0.42, 0.10, 0.10)
+	var shift := 5 if pressed else 0
+
+	# Stalowy tłok u góry
+	_fill_rect_px(img, 20, 0, 16, 8 + shift, PAL_STEEL_LIGHT)
+	_fill_rect_px(img, 23, 0, 10, 8 + shift, PAL_STEEL_MID)
+	_draw_rect_outline_px(img, 20, 0, 16, 8 + shift, PAL_BLACK)
+
+	# Korpus stempla
+	var head_y := 7 + shift
+	var head_h := 16
+	_fill_rect_px(img, 4, head_y, w - 8, head_h, body_col)
+	_fill_rect_px(img, 4, head_y, w - 8, 3, edge_col)
+	_draw_rect_outline_px(img, 4, head_y, w - 8, head_h, PAL_BLACK)
+
+	# Gumowa stopka tuszująca
+	_fill_rect_px(img, 2, head_y + head_h, w - 4, 5, pad_col)
+	_draw_rect_outline_px(img, 2, head_y + head_h, w - 4, 5, PAL_BLACK)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func get_ink_stamp_texture(kind: String) -> ImageTexture:
+	var key := "ink_stamp_%s" % kind
+	if _cache.has(key):
+		return _cache[key]
+
+	var w := 82
+	var h := 34
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+
+	var is_accept := kind == "ACCEPT"
+	var ink := Color(0.12, 0.56, 0.24, 0.90) if is_accept else Color(0.76, 0.14, 0.14, 0.90)
+	var ink_soft := Color(ink.r, ink.g, ink.b, 0.30)
+
+	for x in range(w):
+		for y in range(h):
+			var on_outer := x <= 2 or x >= w - 3 or y <= 2 or y >= h - 3
+			var on_inner := (x == 5 or x == w - 6 or y == 5 or y == h - 6) and x >= 5 and x <= w - 6 and y >= 5 and y <= h - 6
+			if on_outer or on_inner:
+				var skip := ((_hash_id("%d_%d" % [x, y])) % 11) == 0
+				if not skip:
+					_set_px(img, x, y, ink)
+			elif x > 5 and x < w - 6 and y > 5 and y < h - 6:
+				if ((x + y) % 5) == 0 and ((_hash_id("%d_%d_f" % [x, y])) % 4) == 0:
+					_set_px(img, x, y, ink_soft)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func get_alarm_cover_texture(is_open: bool, w: int = 92, h: int = 28) -> ImageTexture:
+	var key := "alarm_cover_%s_%dx%d" % ["open" if is_open else "closed", w, h]
+	if _cache.has(key):
+		return _cache[key]
+
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+
+	if is_open:
+		_fill_rect_px(img, 0, 0, w, 6, PAL_STEEL_MID)
+		_fill_rect_px(img, 2, 1, w - 4, 2, Color(0.76, 0.92, 0.96, 0.65))
+		_draw_rect_outline_px(img, 0, 0, w, 6, PAL_BLACK)
+		_fill_rect_px(img, 8, 1, 10, 4, PAL_AMBER_GOLD)
+		_fill_rect_px(img, w - 18, 1, 10, 4, PAL_AMBER_GOLD)
+	else:
+		_fill_rect_px(img, 2, 2, w - 4, h - 4, Color(0.68, 0.88, 0.94, 0.30))
+		for y in range(3, h - 3):
+			var gx := 8 + (h - y)
+			for dx in range(4):
+				_set_px(img, gx + dx, y, Color(0.95, 0.98, 1.0, 0.55))
+				_set_px(img, gx + 18 + dx, y, Color(0.95, 0.98, 1.0, 0.35))
+
+		for x in range(w):
+			var stripe := ((x / 6) % 2) == 0
+			var c := PAL_AMBER_GOLD if stripe else PAL_BLACK
+			_set_px(img, x, 0, c)
+			_set_px(img, x, 1, c)
+			_set_px(img, x, h - 2, c)
+			_set_px(img, x, h - 1, c)
+		for y in range(h):
+			var stripe_y := ((y / 6) % 2) == 0
+			var cy := PAL_AMBER_GOLD if stripe_y else PAL_BLACK
+			_set_px(img, 0, y, cy)
+			_set_px(img, 1, y, cy)
+			_set_px(img, w - 2, y, cy)
+			_set_px(img, w - 1, y, cy)
+		_fill_rect_px(img, w / 2 - 10, h - 4, 20, 3, PAL_STEEL_LIGHT)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func get_shutter_texture(w: int = 160, h: int = 100) -> ImageTexture:
+	var key := "shutter_%dx%d" % [w, h]
+	if _cache.has(key):
+		return _cache[key]
+
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		var slat_pos := y % 8
+		var col := PAL_STEEL_MID
+		if slat_pos == 0:
+			col = PAL_BLACK
+		elif slat_pos == 1 or slat_pos == 2:
+			col = PAL_STEEL_LIGHT
+		elif slat_pos >= 6:
+			col = PAL_STEEL_DARK
+		for x in range(w):
+			_set_px(img, x, y, col)
+
+	_fill_rect_px(img, 0, 0, 4, h, PAL_STEEL_DARK)
+	_fill_rect_px(img, w - 4, 0, 4, h, PAL_STEEL_DARK)
+	_draw_rect_outline_px(img, 0, 0, w, h, PAL_BLACK)
+
+	_fill_rect_px(img, 4, h - 8, w - 8, 6, PAL_STEEL_DARK)
+	_fill_rect_px(img, w / 2 - 18, h - 6, 36, 3, PAL_AMBER_GOLD)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
 # --- Modele przedmiotów RTG ---
 
 static func _draw_xray_folded_clothes(img: Image, x: int, y: int) -> void:

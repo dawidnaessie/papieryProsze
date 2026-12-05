@@ -159,6 +159,24 @@ func _setup_hardware_festyn_mode() -> void:
 	var booth := BOOTH_VIEW_SCENE.instantiate() as Control
 	margin.add_child(booth)
 
+	var hw_shaker := ScreenShaker.new()
+	hw_shaker.name = "HardwareBoothShaker"
+	hw_shaker.target_control = booth_container
+	booth_container.add_child(hw_shaker)
+	if booth.has_signal("traveler_knocked"):
+		booth.connect("traveler_knocked", func() -> void:
+			if is_instance_valid(hw_shaker):
+				hw_shaker.shake(3.5, 0.18)
+		)
+	var hw_alarm_cb := func(_ok: bool, _r: String, decision: GameManager.PlayerDecision, _d: TravelerData) -> void:
+		if decision == GameManager.PlayerDecision.DETAIN and is_instance_valid(hw_shaker):
+			hw_shaker.shake(10.0, 0.45)
+	GameManager.decision_evaluated.connect(hw_alarm_cb)
+	booth_container.tree_exiting.connect(func() -> void:
+		if GameManager != null and GameManager.decision_evaluated.is_connected(hw_alarm_cb):
+			GameManager.decision_evaluated.disconnect(hw_alarm_cb)
+	)
+
 	var summary_overlay := SUMMARY_OVERLAY_SCENE.instantiate() as Control
 	if summary_overlay.has_method("set_hardware_mode"):
 		summary_overlay.call("set_hardware_mode", true)

@@ -32,7 +32,7 @@ const SCORE_WRONG: int = -50
 
 @export var default_shift_duration_sec: float = 240.0
 @export var call_delay_sec: float = 0.25
-@export var post_decision_delay_sec: float = 0.35
+@export var post_decision_delay_sec: float = 0.65
 
 var current_state: ShiftState = ShiftState.IDLE
 var current_traveler: TravelerData = null
@@ -197,6 +197,7 @@ func _on_req_alarm() -> void:
 
 
 func _begin_calling_next() -> void:
+	DocumentDispatcher.clear_traveler_documents()
 	current_index += 1
 	current_traveler = shift_queue[current_index]
 	_set_state(ShiftState.CALLING_NEXT)
@@ -240,7 +241,6 @@ func _submit_decision(decision: PlayerDecision) -> void:
 		"reason": reason,
 	})
 
-	DocumentDispatcher.clear_traveler_documents()
 	_set_state(ShiftState.DECISION_MADE)
 	decision_evaluated.emit(is_correct, reason, decision, current_traveler)
 
@@ -259,6 +259,7 @@ func _on_state_timer_elapsed() -> void:
 
 
 func _advance_after_decision() -> void:
+	DocumentDispatcher.clear_traveler_documents()
 	if current_index + 1 >= shift_queue.size():
 		_finish_shift(false)
 	else:

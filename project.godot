@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+AudioManager="*res://Core/Audio/audio_manager.gd"
 InputRouter="*res://Core/IO/input_router.gd"
 DocumentDispatcher="*res://Core/IO/document_dispatcher.gd"
 GameManager="*res://Core/Logic/game_manager.gd"

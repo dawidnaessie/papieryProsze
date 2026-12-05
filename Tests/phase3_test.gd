@@ -76,19 +76,18 @@ func _run_tests() -> void:
 
 	# Przywołanie TEST-001 (Poprawny)
 	var btn_next := control_bar.get_node("%StampNextButton") as Button
-	var btn_accept := control_bar.get_node("%StampAcceptButton") as Button
-	var btn_reject := control_bar.get_node("%StampRejectButton") as Button
 	var btn_alarm := control_bar.get_node("%StampAlarmButton") as Button
+	var glass_cover := control_bar.get_node("%AlarmGlassCoverButton") as TextureButton
 	var btn_interrogate := control_bar.get_node("%StampInterrogateButton") as Button
 
-	_assert_true(not btn_next.disabled and btn_accept.disabled, "W stanie IDLE aktywny jest tylko przycisk NASTĘPNY PETENT.")
+	_assert_true(not btn_next.disabled and btn_interrogate.disabled and btn_alarm.disabled, "W stanie IDLE aktywny jest tylko przycisk NASTĘPNY PETENT.")
 
 	btn_next.pressed.emit()
 	await get_tree().process_frame
 
 	_assert_true(GameManager.current_state == GameManager.ShiftState.INSPECTING, "Przycisk ControlBar uruchomił INSPECTING.")
-	_assert_true(btn_next.disabled and not btn_accept.disabled and not btn_reject.disabled and not btn_alarm.disabled, "W INSPECTING aktywne są pieczątki, ALARM i Przesłuchaj.")
-	_assert_true(desk_surface.get_child_count() == 3, "DeskSurface ma HintLabel + PassportDocument + DeclarationDocument (3 dzieci).")
+	_assert_true(btn_next.disabled and not btn_interrogate.disabled and btn_alarm.disabled, "W INSPECTING aktywne jest Przesłuchaj, a ALARM czeka na uchylenie szkiełka.")
+	_assert_true(desk_surface.get_child_count() == 4, "DeskSurface ma HintLabel + StampBar + PassportDocument + DeclarationDocument (4 dzieci).")
 
 	var passport_doc: Control = null
 	var decl_doc: Control = null
@@ -111,23 +110,24 @@ func _run_tests() -> void:
 	btn_interrogate.pressed.emit()
 	_assert_true(dialogue_label.text.to_lower().contains("przesłuchanie"), "BoothView dopisuje odpowiedź przesłuchania do dialogu.")
 
-	# Decyzja 1: ACCEPT
-	btn_accept.pressed.emit()
+	# Decyzja 1: ACCEPT (skrót A)
+	InputRouter.emit_action("ACCEPT", "TEST_PHASE3")
 	await get_tree().process_frame
-	_assert_true(desk_surface.get_child_count() == 1, "Po decyzji PassportDocument i DeclarationDocument zostały usunięte z biurka.")
+	_assert_true(desk_surface.get_child_count() == 2, "Po decyzji PassportDocument i DeclarationDocument zostały usunięte (został HintLabel + StampBar).")
 
 	# Przejście pozostałych 4 spraw (TEST-002 REJECT, TEST-003 ALARM, TEST-004 ALARM, TEST-005 REJECT)
 	# TEST-002: REJECT
 	btn_next.pressed.emit()
-	btn_reject.pressed.emit()
+	InputRouter.emit_action("REJECT", "TEST_PHASE3")
 
-	# TEST-003: WANTED -> weryfikacja alertu w terminalu i ALARM
+	# TEST-003: WANTED -> weryfikacja alertu w terminalu, otwarcie szkiełka i ALARM
 	btn_next.pressed.emit()
 	var wanted_label := terminal.get_node("%WantedStatusLabel") as RichTextLabel
 	_assert_true(wanted_label.text.contains("POSZUKIWANA"), "TerminalView wyświetla alert POSZUKIWANA dla TEST-003.")
+	glass_cover.pressed.emit()
 	btn_alarm.pressed.emit()
 
-	# TEST-004: SMUGGLER -> weryfikacja wagi w RTG, przycisku analizy i ALARM
+	# TEST-004: SMUGGLER -> weryfikacja wagi w RTG, przycisku analizy, otwarcie szkiełka i ALARM
 	btn_next.pressed.emit()
 	var weight_label := terminal.get_node("%BaggageWeightLabel") as Label
 	var analyze_btn := terminal.get_node("%AnalyzeBagButton") as Button
@@ -135,11 +135,12 @@ func _run_tests() -> void:
 	_assert_true(weight_label.text.contains("RÓŻNICA"), "TerminalView wykrywa rozbieżność wagi RTG dla TEST-004.")
 	analyze_btn.pressed.emit()
 	_assert_true(anomaly_label.text.contains("ANOMALIA"), "Przycisk Analizuj wagę wykrywa anomalię dla TEST-004.")
+	glass_cover.pressed.emit()
 	btn_alarm.pressed.emit()
 
 	# TEST-005: REJECT
 	btn_next.pressed.emit()
-	btn_reject.pressed.emit()
+	InputRouter.emit_action("REJECT", "TEST_PHASE3")
 	await get_tree().process_frame
 
 	_assert_true(GameManager.current_state == GameManager.ShiftState.SHIFT_SUMMARY, "Po 5. sprawie gra osiąga SHIFT_SUMMARY.")

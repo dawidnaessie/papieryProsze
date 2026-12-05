@@ -1,7 +1,11 @@
 extends PanelContainer
 ## Terminal komputerowy Straży Granicznej w 1280x720 (ostry tekst 14-20px + pikselowy skaner RTG 140x90).
 
+@export var hq_alert_traveler_index: int = 3
+
 @onready var _tab_container: TabContainer = %TerminalTabs
+@onready var _hq_alert_panel: PanelContainer = %HqAlertPanel
+@onready var _hq_alert_label: Label = %HqAlertLabel
 @onready var _wanted_status_panel: PanelContainer = %WantedStatusPanel
 @onready var _wanted_status_label: RichTextLabel = %WantedStatusLabel
 @onready var _doc_input: LineEdit = %DocVerifyInput
@@ -19,6 +23,8 @@ extends PanelContainer
 @onready var _guidelines_label: RichTextLabel = %GuidelinesLabel
 
 var _current_traveler: TravelerData = null
+var _alert_flash_accum: float = 0.0
+var _hq_alert_active: bool = false
 
 
 func _ready() -> void:
@@ -48,6 +54,15 @@ func _ready() -> void:
 
 	_populate_guidelines()
 	_reset_terminal()
+
+
+func _process(delta: float) -> void:
+	if _hq_alert_active and _hq_alert_panel != null and _hq_alert_panel.visible:
+		_alert_flash_accum += delta
+		var blink := fmod(_alert_flash_accum, 0.7) < 0.35
+		var bg := Color(0.55, 0.09, 0.09) if blink else Color(0.32, 0.06, 0.06)
+		var border := PixelArtGenerator.PAL_AMBER_GOLD if blink else PixelArtGenerator.PAL_RED_BRIGHT
+		_hq_alert_panel.add_theme_stylebox_override("panel", RetroTheme.make_box(bg, border, 2, 6, 3))
 
 
 func _populate_guidelines() -> void:
@@ -81,11 +96,28 @@ func _reset_terminal() -> void:
 
 
 func _on_shift_started(_total: int, _duration: float) -> void:
+	_hq_alert_active = false
+	_hq_alert_panel.visible = false
 	_reset_terminal()
 
 
-func _on_calling_next(_index: int, _total: int) -> void:
+func _on_calling_next(index: int, _total: int) -> void:
 	_reset_terminal()
+	if index == hq_alert_traveler_index and not _hq_alert_active:
+		_trigger_hq_alert("PILNE Z CENTRALI: Wzmożona kontrola bagażu — wzrosło ryzyko przemytu z regionu VOS!")
+
+
+func _trigger_hq_alert(message: String) -> void:
+	_hq_alert_active = true
+	_alert_flash_accum = 0.0
+	_hq_alert_label.text = message
+	_hq_alert_panel.visible = true
+	if AudioManager != null:
+		AudioManager.play_radio_alert()
+
+
+func is_hq_alert_visible() -> bool:
+	return _hq_alert_panel != null and _hq_alert_panel.visible
 
 
 func _on_traveler_arrived(data: TravelerData) -> void:
@@ -160,11 +192,15 @@ func _on_decision_evaluated(_ok: bool, _reason: String, _decision: GameManager.P
 
 
 func _on_shift_ended(_summary: ShiftSummary) -> void:
+	_hq_alert_active = false
+	_hq_alert_panel.visible = false
 	_reset_terminal()
 	_tab_container.current_tab = 0
 
 
 func _on_mrz_read_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_mrz_beep()
 	if _current_traveler == null or _current_traveler.passport == null:
 		_doc_verify_result.text = "[color=#fbbf24]Brak dokumentu w czytniku.[/color]"
 		return
@@ -173,6 +209,8 @@ func _on_mrz_read_pressed() -> void:
 
 
 func _on_verify_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_mrz_beep()
 	_verify_document_number(_doc_input.text.strip_edges().to_upper())
 
 
