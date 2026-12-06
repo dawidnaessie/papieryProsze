@@ -157,6 +157,8 @@ func _setup_hardware_festyn_mode() -> void:
 	booth_container.add_child(margin)
 
 	var booth := BOOTH_VIEW_SCENE.instantiate() as Control
+	if booth.has_method("set_hardware_mode"):
+		booth.call("set_hardware_mode", true)
 	margin.add_child(booth)
 
 	var hw_shaker := ScreenShaker.new()

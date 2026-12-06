@@ -1,8 +1,8 @@
 class_name TravelerData
 extends Resource
 ## Pełny pakiet danych pojedynczego podróżnego podchodzącego do odprawy granicznej.
-## Łączy stan faktyczny petenta, jego paszport, skan bagażu oraz listę rozbieżności
-## z jednoznacznym oczekiwanym rozstrzygnięciem.
+## Zawiera archetyp postaci, zdarzenia specjalne (łapówka/prowokacja), reakcje
+## oraz spójną listę rozbieżności z jednoznacznym oczekiwanym rozstrzygnięciem.
 
 enum ExpectedResolution {
 	EXPECTED_ACCEPT,
@@ -10,8 +10,27 @@ enum ExpectedResolution {
 	EXPECTED_DETAIN,
 }
 
+enum Archetype {
+	STANDARD,
+	VIP_BUSINESSMAN,
+	DESPERATE_FAMILY,
+	NERVOUS_SMUGGLER,
+	FORGER_SCAMMER,
+	INTERNAL_AUDITOR,
+}
+
+enum SpecialEvent {
+	NONE,
+	BRIBE_OFFER,
+	STING_OPERATION,
+	PLEA_FOR_MERCY,
+	FAKE_PASSPORT_PHOTO,
+}
+
 @export var case_id: String = ""
 @export_range(1, 3) var difficulty: int = 1
+@export var archetype: Archetype = Archetype.STANDARD
+@export var special_event: SpecialEvent = SpecialEvent.NONE
 
 @export_group("Stan faktyczny podróżnego")
 @export var actual_full_name: String = ""
@@ -21,6 +40,16 @@ enum ExpectedResolution {
 @export var spoken_purpose: String = ""
 @export var dialogue_greeting: String = ""
 @export var dialogue_interrogation: String = ""
+@export var interrogation_lines: PackedStringArray = PackedStringArray()
+@export var reaction_accept: String = ""
+@export var reaction_reject: String = ""
+@export var reaction_detain: String = ""
+
+@export_group("Łapówka i prowokacja")
+@export var can_bribe: bool = false
+@export var bribe_amount_pln: int = 200
+@export var bribe_whisper: String = ""
+@export var is_undercover_provocation: bool = false
 
 @export_group("Rejestr bezpieczeństwa")
 @export var is_wanted: bool = false
@@ -38,8 +67,6 @@ enum ExpectedResolution {
 
 
 func validate_consistency() -> bool:
-	## Sprawdza niezmiennik domenowy: każda sprawa musi posiadać paszport, bagaż
-	## oraz spójne przypisanie rozbieżności do jednego jednoznacznego rozwiązania.
 	if case_id.is_empty() or passport == null or luggage == null:
 		return false
 
@@ -72,6 +99,29 @@ func get_expected_resolution_label() -> String:
 	return "UNKNOWN"
 
 
+func get_archetype_label() -> String:
+	match archetype:
+		Archetype.STANDARD:
+			return "STANDARD"
+		Archetype.VIP_BUSINESSMAN:
+			return "VIP_BIZNESMEN"
+		Archetype.DESPERATE_FAMILY:
+			return "RODZINA_DESPERAT"
+		Archetype.NERVOUS_SMUGGLER:
+			return "NERWOWY_PRZEMYTNIK"
+		Archetype.FORGER_SCAMMER:
+			return "CWANIAK_FALSZERZ"
+		Archetype.INTERNAL_AUDITOR:
+			return "TAJNY_KONTROLER"
+	return "STANDARD"
+
+
+func get_interrogation_response(attempt_index: int = 0) -> String:
+	if not interrogation_lines.is_empty():
+		return interrogation_lines[attempt_index % interrogation_lines.size()]
+	return dialogue_interrogation
+
+
 func to_summary_dict() -> Dictionary:
 	var disc_list: Array[Dictionary] = []
 	for item in discrepancies:
@@ -84,7 +134,9 @@ func to_summary_dict() -> Dictionary:
 	return {
 		"case_id": case_id,
 		"difficulty": difficulty,
+		"archetype": get_archetype_label(),
 		"actual_full_name": actual_full_name,
+		"can_bribe": can_bribe,
 		"is_wanted": is_wanted,
 		"expected_resolution": get_expected_resolution_label(),
 		"resolution_summary": resolution_summary,

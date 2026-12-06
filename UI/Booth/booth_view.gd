@@ -31,17 +31,21 @@ const IMPATIENT_LINES: PackedStringArray = [
 @onready var _booth_canvas: BoothSceneCanvas = %BoothSceneCanvas
 @onready var _alarm_strobe: ColorRect = %AlarmStrobeRect
 @onready var _shutter_rect: TextureRect = %ShutterRect
+@onready var _hw_bribe_banner: PanelContainer = %HardwareBribeBanner
+@onready var _hw_bribe_label: Label = %HardwareBribeLabel
+@onready var _dirty_cash_label: Label = %DirtyCashLabel
 @onready var _traveler_name_label: Label = %TravelerNameLabel
 @onready var _traveler_purpose_label: Label = %TravelerPurposeLabel
 @onready var _dialogue_label: RichTextLabel = %DialogueRichLabel
 @onready var _feedback_panel: PanelContainer = %FeedbackPanel
 @onready var _feedback_label: Label = %FeedbackLabel
 
-var _interrogated_current: bool = false
+var _hardware_mode: bool = false
 var _active_traveler_id: String = ""
 var _is_inspecting: bool = false
 var _inspect_elapsed: float = 0.0
 var _knocked_current: bool = false
+var _bribe_blink_accum: float = 0.0
 
 var _typewriter_active: bool = false
 var _typewriter_accum: float = 0.0
@@ -89,6 +93,17 @@ func _process(delta: float) -> void:
 		if _inspect_elapsed >= impatience_timeout_sec:
 			trigger_impatient_knock()
 
+	if _hw_bribe_banner != null and _hw_bribe_banner.visible:
+		_bribe_blink_accum += delta
+		var blink := fmod(_bribe_blink_accum, 0.7) < 0.35
+		var bg := Color(0.55, 0.12, 0.08) if blink else Color(0.32, 0.08, 0.06)
+		var border := PixelArtGenerator.PAL_AMBER_GOLD if blink else PixelArtGenerator.PAL_RED_BRIGHT
+		_hw_bribe_banner.add_theme_stylebox_override("panel", RetroTheme.make_box(bg, border, 2, 6, 4))
+
+
+func set_hardware_mode(enabled: bool) -> void:
+	_hardware_mode = enabled
+
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
@@ -118,6 +133,8 @@ func _connect_signals() -> void:
 	GameManager.calling_next_traveler.connect(_on_calling_next)
 	GameManager.traveler_arrived.connect(_on_traveler_arrived)
 	GameManager.interrogation_responded.connect(_on_interrogation_responded)
+	GameManager.bribe_offered.connect(_on_bribe_offered)
+	GameManager.bribe_accepted.connect(_on_bribe_accepted)
 	GameManager.decision_evaluated.connect(_on_decision_evaluated)
 	GameManager.shift_ended.connect(_on_shift_ended)
 
@@ -131,7 +148,9 @@ func _reset_booth_visuals() -> void:
 	_dialogue_label.visible_characters = -1
 	_booth_canvas.is_calling = false
 	_booth_canvas.traveler_portrait_id = ""
+	_booth_canvas.traveler_archetype = 0
 	_booth_canvas.signal_lamp = BoothSceneCanvas.SignalLamp.IDLE
+	_hw_bribe_banner.visible = false
 	_traveler_name_label.text = "STANOWISKO WOLNE"
 	_traveler_purpose_label.text = "GOTOWOŚĆ"
 	_dialogue_label.text = "[color=#343b3e]Naciśnij NASTĘPNY [SPACJA], aby wezwać petenta.[/color]"
@@ -142,6 +161,8 @@ func _reset_booth_visuals() -> void:
 
 func _on_shift_started(total_travelers: int, duration_seconds: float) -> void:
 	_score_label.text = "PKT: 0"
+	_dirty_cash_label.visible = false
+	_dirty_cash_label.text = ""
 	_progress_label.text = "PETENT: 0/%d" % total_travelers
 	_on_shift_timer_updated(duration_seconds, duration_seconds)
 	if _shutter_tween != null and is_instance_valid(_shutter_tween):
@@ -169,8 +190,10 @@ func _on_calling_next(index_one_based: int, total_travelers: int) -> void:
 	_dialogue_label.visible_characters = -1
 	_progress_label.text = "PETENT: %d/%d" % [index_one_based, total_travelers]
 	_booth_canvas.traveler_portrait_id = ""
+	_booth_canvas.traveler_archetype = 0
 	_booth_canvas.is_calling = true
 	_booth_canvas.signal_lamp = BoothSceneCanvas.SignalLamp.INSPECTING
+	_hw_bribe_banner.visible = false
 	_traveler_name_label.text = "PODCHODZENIE (%d/%d)..." % [index_one_based, total_travelers]
 	_traveler_purpose_label.text = "SYGNAŁ"
 	_dialogue_label.text = "[i]Podróżny zbliża się do okienka...[/i]"
@@ -179,14 +202,15 @@ func _on_calling_next(index_one_based: int, total_travelers: int) -> void:
 
 
 func _on_traveler_arrived(data: TravelerData) -> void:
-	_interrogated_current = false
 	_is_inspecting = true
 	_inspect_elapsed = 0.0
 	_knocked_current = false
 	_active_traveler_id = data.case_id
 	_booth_canvas.is_calling = false
+	_booth_canvas.traveler_archetype = int(data.archetype)
 	_booth_canvas.traveler_portrait_id = data.actual_portrait_id
 	_booth_canvas.signal_lamp = BoothSceneCanvas.SignalLamp.INSPECTING
+	_hw_bribe_banner.visible = false
 	_traveler_name_label.text = data.actual_full_name
 	_traveler_purpose_label.text = "%s|%s" % [data.spoken_purpose, data.actual_nationality_code]
 	_feedback_panel.visible = false
@@ -195,34 +219,56 @@ func _on_traveler_arrived(data: TravelerData) -> void:
 
 
 func _on_interrogation_responded(response_text: String, _data: TravelerData) -> void:
-	if _interrogated_current:
-		return
-	_interrogated_current = true
 	_append_dialogue_with_typewriter("\n[color=#9c2b28][b]PRZESŁUCHANIE:[/b] \"%s\"[/color]" % response_text)
+
+
+func _on_bribe_offered(_traveler: TravelerData, amount_pln: int, whisper_text: String) -> void:
+	_append_dialogue_with_typewriter("\n[color=#2a6e3b][b]SZEPT (%d zł):[/b] \"%s\"[/color]" % [amount_pln, whisper_text])
+	if _hardware_mode and _hw_bribe_banner != null:
+		_bribe_blink_accum = 0.0
+		_hw_bribe_label.text = "[PETENT WSUWA KOPERTĘ (%d ZŁ) POD SZYBĘ] — WCIŚNIJ ALARM ZA PRÓBĘ PRZEKUPSTWA!" % amount_pln
+		_hw_bribe_banner.visible = true
+
+
+func _on_bribe_accepted(_traveler: TravelerData, _amount_pln: int, total_dirty_cash: int) -> void:
+	_dirty_cash_label.text = "BRUDNA KASA:%d zł" % total_dirty_cash
+	_dirty_cash_label.visible = true
+	_hw_bribe_banner.visible = false
 
 
 func _on_decision_evaluated(
 	is_correct: bool,
 	reason: String,
 	decision: GameManager.PlayerDecision,
-	_data: TravelerData
+	data: TravelerData
 ) -> void:
 	_is_inspecting = false
 	_score_label.text = "PKT: %d" % GameManager.score
 	_booth_canvas.is_calling = false
 	_booth_canvas.traveler_portrait_id = ""
+	_hw_bribe_banner.visible = false
 
+	var reaction_text := ""
 	match decision:
 		GameManager.PlayerDecision.ACCEPT:
 			_booth_canvas.signal_lamp = BoothSceneCanvas.SignalLamp.GREEN_OK
 			_set_lamp(LampMode.ACCEPTED, "WJAZD")
+			if data != null:
+				reaction_text = data.reaction_accept
 		GameManager.PlayerDecision.REJECT:
 			_booth_canvas.signal_lamp = BoothSceneCanvas.SignalLamp.RED_DENY
 			_set_lamp(LampMode.REJECTED, "ODMOWA")
+			if data != null:
+				reaction_text = data.reaction_reject
 		GameManager.PlayerDecision.DETAIN:
 			_booth_canvas.signal_lamp = BoothSceneCanvas.SignalLamp.ALARM_FLASH
 			_set_lamp(LampMode.ALARM, "ALARM!")
 			_play_alarm_strobe()
+			if data != null:
+				reaction_text = data.reaction_detain
+
+	if not reaction_text.is_empty():
+		_append_dialogue_with_typewriter("\n[b]REAKCJA:[/b] \"%s\"" % reaction_text)
 
 	_feedback_panel.visible = true
 	if is_correct:

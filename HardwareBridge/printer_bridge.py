@@ -114,6 +114,14 @@ class ShiftSummaryPayload(BaseModel):
     time_limit_seconds: float
     ended_by_timeout: bool = False
     grade: str
+    rank_title: str = ""
+    bribers_caught: int = 0
+    smugglers_caught: int = 0
+    bribes_taken: int = 0
+    dirty_cash_pln: int = 0
+    corruption_risk: int = 0
+    audit_triggered: bool = False
+    audit_result: str = "BRAK_ZARZUTOW"
     decision_log: list[DecisionLogEntry] = Field(default_factory=list)
 
 
@@ -221,10 +229,14 @@ def format_shift_summary_lines(req: ShiftSummaryPrintRequest, transliterate: boo
         "        RAPORT KONCOWY ZMIANY (80MM)      ",
         sep,
         f"ID ZMIANY    : {s.shift_id}",
+        f"RANGA        : {s.rank_title or 'FUNKCJONARIUSZ'}",
         f"OCENA SLUZB. : {s.grade}",
         f"WYNIK PUNKTY : {s.score} pkt",
         f"ODPRAWIONO   : {s.processed_count} / {s.total_travelers}",
         f"POPRAWNE     : {s.correct_decisions}   BLEDNE: {s.wrong_decisions}",
+        f"PRZEMYTNICY  : {s.smugglers_caught}   LAPOWKARZE: {s.bribers_caught}",
+        f"BRUDNA KASA  : {s.dirty_cash_pln} zl ({s.bribes_taken}x)",
+        f"AUDYT WEW.   : {s.audit_result}",
         f"CZAS ZMIANY  : {s.elapsed_seconds:.1f}s / {s.time_limit_seconds:.0f}s",
         f"LIMIT CZASU  : {'TAK' if s.ended_by_timeout else 'NIE'}",
         thin,

@@ -39,8 +39,8 @@ const XRAY_METAL_LIGHT := Color(0.365, 0.784, 0.961, 1.0)
 static var _cache: Dictionary = {}
 
 
-static func get_portrait_texture(portrait_id: String, monochrome_dither: bool = false) -> ImageTexture:
-	var key := "portrait48_%s_%s" % [portrait_id, "mono" if monochrome_dither else "col"]
+static func get_portrait_texture(portrait_id: String, monochrome_dither: bool = false, archetype: int = 0) -> ImageTexture:
+	var key := "portrait48_%s_%s_a%d" % [portrait_id, "mono" if monochrome_dither else "col", archetype]
 	if _cache.has(key):
 		return _cache[key]
 
@@ -158,6 +158,51 @@ static func get_portrait_texture(portrait_id: String, monochrome_dither: bool = 
 					var dy := (float(y) - 20.5) / head_ry
 					if dx * dx + dy * dy < 0.80:
 						_set_px(img, x, y, hair_dark)
+
+	# Akcesoria i mimika wg archetypu (Faza 6)
+	match archetype:
+		1:
+			# VIP Biznesmen: garnitur, złoty łańcuch, okulary przeciwsłoneczne, pewny uśmiech
+			_fill_rect_px(img, 23, 39, 2, 16, PAL_RED_MUTED)
+			for gx in range(17, 32, 2):
+				_set_px(img, gx, 40 + absi(gx - 24) / 3, PAL_AMBER_GOLD)
+				_set_px(img, gx + 1, 41 + absi(gx - 24) / 3, PAL_AMBER_GOLD)
+			_fill_rect_px(img, 15, 18, 7, 4, PAL_BLACK)
+			_fill_rect_px(img, 26, 18, 7, 4, PAL_BLACK)
+			_fill_rect_px(img, 22, 19, 4, 1, PAL_BLACK)
+			_set_px(img, 16, 19, PAL_WHITE_OFF)
+			_set_px(img, 27, 19, PAL_WHITE_OFF)
+			_set_px(img, 27, 26, PAL_RED_MUTED)
+		2:
+			# Zdesperowana Babcia / Rodzina: chusta na głowie i zmartwiona mina
+			_fill_rect_px(img, 10, 5, 28, 6, PAL_RED_MUTED)
+			_fill_rect_px(img, 10, 11, 4, 22, PAL_RED_MUTED)
+			_fill_rect_px(img, 34, 11, 4, 22, PAL_RED_MUTED)
+			_fill_rect_px(img, 14, 31, 20, 6, PAL_RED_MUTED)
+			_draw_rect_outline_px(img, 10, 5, 28, 32, PAL_BLACK)
+			_set_px(img, 17, 16, hair_dark)
+			_set_px(img, 30, 16, hair_dark)
+			_set_px(img, 20, 28, PAL_RED_MUTED)
+			_set_px(img, 27, 28, PAL_RED_MUTED)
+		3:
+			# Nerwowy Przemytnik: czapka z daszkiem i krople potu na czole
+			_fill_rect_px(img, 13, 4, 22, 7, PAL_NAVY_COVER)
+			_fill_rect_px(img, 12, 9, 27, 3, PAL_BLACK)
+			_fill_rect_px(img, 31, 13, 2, 3, Color(0.42, 0.80, 0.96))
+			_fill_rect_px(img, 14, 15, 1, 2, Color(0.42, 0.80, 0.96))
+			_fill_rect_px(img, 20, 27, 8, 1, PAL_BLACK)
+		4:
+			# Cwaniak / Fałszerz: blizna na policzku i krzywy uśmiech
+			for s in range(5):
+				_set_px(img, 28 + s, 21 + s, PAL_RED_MUTED)
+			_set_px(img, 27, 26, PAL_BLACK)
+			_set_px(img, 28, 25, PAL_BLACK)
+		5:
+			# Tajny Kontroler: futrzany/wysoki kołnierz i surowe spojrzenie
+			_fill_rect_px(img, 13, 35, 22, 6, PAL_STEEL_MID)
+			_draw_rect_outline_px(img, 13, 35, 22, 6, PAL_BLACK)
+			_fill_rect_px(img, 16, 17, 6, 2, PAL_BLACK)
+			_fill_rect_px(img, 26, 17, 6, 2, PAL_BLACK)
 
 	if monochrome_dither:
 		_apply_bayer_monochrome_dither(img, w, h)
@@ -694,6 +739,41 @@ static func get_shutter_texture(w: int = 160, h: int = 100) -> ImageTexture:
 
 	_fill_rect_px(img, 4, h - 8, w - 8, 6, PAL_STEEL_DARK)
 	_fill_rect_px(img, w / 2 - 18, h - 6, 36, 3, PAL_AMBER_GOLD)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func get_bribe_envelope_texture(w: int = 120, h: int = 72) -> ImageTexture:
+	var key := "bribe_env_%dx%d" % [w, h]
+	if _cache.has(key):
+		return _cache[key]
+
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+
+	# Wystający plik banknotów z koperty (zieleń + złote paski)
+	var bill_base := PAL_GREEN_MUTED
+	var bill_light := Color(0.32, 0.68, 0.38)
+	for b in range(3):
+		var bx := 18 + b * 6
+		var by := 4 + b * 2
+		_fill_rect_px(img, bx, by, 72, 26, bill_base)
+		_draw_rect_outline_px(img, bx, by, 72, 26, PAL_BLACK)
+		_fill_rect_px(img, bx + 4, by + 4, 18, 12, bill_light)
+		_fill_rect_px(img, bx + 32, by + 2, 10, 20, PAL_AMBER_GOLD)
+
+	# Korpus szarej/kremowej koperty
+	var env_y := 18
+	var env_h := h - env_y - 2
+	_fill_rect_px(img, 6, env_y, w - 12, env_h, PAL_PAPER_SHADE)
+	_fill_rect_px(img, 8, env_y + 2, w - 16, env_h - 4, PAL_PAPER_CREAM)
+	_draw_rect_outline_px(img, 6, env_y, w - 12, env_h, PAL_BLACK)
+
+	# Czerwona pieczęć / taśma na kopercie
+	_fill_rect_px(img, w / 2 - 14, env_y + 10, 28, 10, PAL_RED_MUTED)
+	_draw_rect_outline_px(img, w / 2 - 14, env_y + 10, 28, 10, PAL_BLACK)
 
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex

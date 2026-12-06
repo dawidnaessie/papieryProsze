@@ -15,6 +15,11 @@ var traveler_portrait_id: String = "":
 		traveler_portrait_id = value
 		queue_redraw()
 
+var traveler_archetype: int = 0:
+	set(value):
+		traveler_archetype = value
+		queue_redraw()
+
 var signal_lamp: SignalLamp = SignalLamp.IDLE:
 	set(value):
 		signal_lamp = value
@@ -39,7 +44,7 @@ func _draw() -> void:
 	draw_texture_rect(bg_tex, rect, false)
 
 	if not traveler_portrait_id.is_empty():
-		var port_tex := PixelArtGenerator.get_portrait_texture(traveler_portrait_id, false)
+		var port_tex := PixelArtGenerator.get_portrait_texture(traveler_portrait_id, false, traveler_archetype)
 		var scale_factor := maxi(2, int(floorf(minf(rect.size.x / 68.0, (rect.size.y - 28.0) / 56.0))))
 		var draw_w := 48.0 * float(scale_factor)
 		var draw_h := 56.0 * float(scale_factor)

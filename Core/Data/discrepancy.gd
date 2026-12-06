@@ -6,6 +6,7 @@ enum DiscrepancyType {
 	NONE,
 	EXPIRED_PASSPORT,
 	PHOTO_MISMATCH,
+	PODMIENIONE_ZDJECIE,
 	IDENTITY_MISMATCH,
 	INVALID_VISA_OR_PURPOSE,
 	FORGED_STAMP,
@@ -56,6 +57,8 @@ func get_type_name() -> String:
 			return "PASZPORT_NIEWAZNY"
 		DiscrepancyType.PHOTO_MISMATCH:
 			return "NIEZGODNE_ZDJECIE"
+		DiscrepancyType.PODMIENIONE_ZDJECIE:
+			return "PODMIENIONE_ZDJECIE"
 		DiscrepancyType.IDENTITY_MISMATCH:
 			return "NIEZGODNOSC_DANYCH"
 		DiscrepancyType.INVALID_VISA_OR_PURPOSE:

@@ -1,0 +1,54 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://UI/Desk/bribe_envelope.gd" id="1_bribe"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_env"]
+
+[node name="BribeEnvelope" type="PanelContainer"]
+z_index = 6
+custom_minimum_size = Vector2(180, 114)
+offset_left = 520.0
+offset_top = 150.0
+offset_right = 700.0
+offset_bottom = 264.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_env")
+script = ExtResource("1_bribe")
+
+[node name="Layout" type="Control" parent="."]
+custom_minimum_size = Vector2(180, 114)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnvelopeTex" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+offset_left = 6.0
+offset_top = 0.0
+offset_right = 174.0
+offset_bottom = 96.0
+mouse_filter = 2
+stretch_mode = 0
+
+[node name="BribeAmountLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 18.0
+offset_top = 48.0
+offset_right = 162.0
+offset_bottom = 70.0
+theme_override_colors/font_color = Color(0.063, 0.071, 0.078, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "KOPERTA: 200 ZŁ"
+
+[node name="PocketBribeButton" type="Button" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 80.0
+offset_right = 170.0
+offset_bottom = 110.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+text = "SCHOWAJ DO KIESZENI"

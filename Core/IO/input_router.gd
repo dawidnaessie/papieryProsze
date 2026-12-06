@@ -8,6 +8,7 @@ signal req_accept
 signal req_reject
 signal req_alarm
 signal req_interrogate
+signal req_accept_bribe
 signal action_triggered(action_name: String, source: String)
 
 @export var keyboard_enabled: bool = true
@@ -54,6 +55,8 @@ func emit_action(action_name: String, source: String = "UI") -> void:
 			trigger_alarm(source)
 		"INTERROGATE", "ASK":
 			trigger_interrogate(source)
+		"ACCEPT_BRIBE", "TAKE_BRIBE":
+			trigger_accept_bribe(source)
 		_:
 			push_warning("InputRouter: nieznana akcja '%s'" % action_name)
 
@@ -110,6 +113,11 @@ func trigger_alarm(source: String = "UI") -> void:
 func trigger_interrogate(source: String = "UI") -> void:
 	action_triggered.emit("INTERROGATE", source)
 	req_interrogate.emit()
+
+
+func trigger_accept_bribe(source: String = "UI") -> void:
+	action_triggered.emit("ACCEPT_BRIBE", source)
+	req_accept_bribe.emit()
 
 
 func _handle_key_event(key_event: InputEventKey) -> bool:
@@ -192,5 +200,7 @@ func _poll_udp_packets() -> void:
 				trigger_alarm("UDP:%d" % _udp_port)
 			"INTERROGATE", "ASK":
 				trigger_interrogate("UDP:%d" % _udp_port)
+			"ACCEPT_BRIBE", "TAKE_BRIBE":
+				trigger_accept_bribe("UDP:%d" % _udp_port)
 			_:
 				push_warning("InputRouter: nieznana komenda UDP '%s'" % text)

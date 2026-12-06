@@ -40,17 +40,25 @@ func _on_shift_ended(summary: ShiftSummary) -> void:
 	if summary == null:
 		return
 	_title_label.text = "RAPORT KOŃCOWY ZMIANY • %s" % summary.shift_id
-	_stats_label.text = """[b]Ocena służbowa:[/b] [color=#fde047]%s[/color]
-[b]Wynik punktowy:[/b] %d pkt
-[b]Odprawieni podróżni:[/b] %d / %d
-[b]Poprawne decyzje:[/b] [color=#6ee787]%d[/color]   |   [b]Błędne:[/b] [color=#f87171]%d[/color]
+	var audit_color := "#f87171" if summary.audit_triggered or summary.bribes_taken > 0 else "#6ee787"
+	_stats_label.text = """[b]Ranga służbowa:[/b] [color=#fde047]%s[/color]  |  [b]Ocena:[/b] %s
+[b]Wynik:[/b] %d pkt  |  [b]Odprawieni:[/b] %d / %d ([color=#6ee787]%d OK[/color] / [color=#f87171]%d BŁ[/color])
+[b]Złapani przemytnicy:[/b] %d  |  [b]Złapani łapówkarze:[/b] %d
+[b]Przyjęte łapówki:[/b] %d (%d zł)  |  [b]Audyt:[/b] [color=%s]%s[/color]
 [b]Czas zmiany:[/b] %.1f s%s""" % [
+		summary.rank_title,
 		summary.grade,
 		summary.score,
 		summary.processed_count,
 		summary.total_travelers,
 		summary.correct_decisions,
 		summary.wrong_decisions,
+		summary.smugglers_caught,
+		summary.bribers_caught,
+		summary.bribes_taken,
+		summary.dirty_cash_pln,
+		audit_color,
+		summary.audit_result,
 		summary.elapsed_seconds,
 		" (LIMIT CZASU)" if summary.ended_by_timeout else "",
 	]

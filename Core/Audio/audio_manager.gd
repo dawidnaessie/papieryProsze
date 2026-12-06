@@ -100,6 +100,10 @@ func play_radio_alert() -> void:
 	_play_key("radio_alert", -4.0, 1.0)
 
 
+func play_cash_pocket() -> void:
+	_play_key("cash_pocket", -2.0, randf_range(0.96, 1.04))
+
+
 func _connect_domain_signals() -> void:
 	if GameManager != null:
 		GameManager.calling_next_traveler.connect(func(_idx: int, _total: int) -> void:
@@ -146,6 +150,7 @@ func _pregenerate_streams() -> void:
 	_streams["glass_knock"] = _synth_glass_knock()
 	_streams["shutter_close"] = _synth_shutter_close()
 	_streams["radio_alert"] = _synth_radio_alert()
+	_streams["cash_pocket"] = _synth_cash_pocket()
 
 
 func _synth_speech_blip() -> AudioStreamWAV:
@@ -318,6 +323,22 @@ func _synth_radio_alert() -> AudioStreamWAV:
 		var pip_on := (t >= 0.08 and t < 0.15) or (t >= 0.18 and t < 0.25) or (t >= 0.28 and t < 0.36)
 		var tone := sin(TAU * 980.0 * t) * 0.36 if pip_on else 0.0
 		samples[i] = clampf(squelch + tone, -0.95, 0.95)
+	return _build_wav(samples)
+
+
+func _synth_cash_pocket() -> AudioStreamWAV:
+	var duration := 0.22
+	var count := int(MIX_RATE * duration)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 313
+	for i in range(count):
+		var t := float(i) / float(MIX_RATE)
+		var rustle := rng.randf_range(-1.0, 1.0) * sin(minf(1.0, t / 0.12) * PI) * 0.22
+		var clink := sin(TAU * 2350.0 * t) * exp(-maxf(0.0, t - 0.04) * 32.0) * 0.35 if t >= 0.04 else 0.0
+		var clink2 := sin(TAU * 3120.0 * t) * exp(-maxf(0.0, t - 0.09) * 38.0) * 0.28 if t >= 0.09 else 0.0
+		samples[i] = clampf(rustle + clink + clink2, -0.95, 0.95)
 	return _build_wav(samples)
 
 
